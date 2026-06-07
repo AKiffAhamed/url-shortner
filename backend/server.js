@@ -1,0 +1,33 @@
+import express from "express";
+import dotenv from "dotenv";
+dotenv.config();
+import mongoose from "mongoose";
+import cors from "cors";
+import urlRoutes from "./routes/url.js";
+
+const app = express();
+
+//middlewear
+app.use(express.json());
+
+app.use(
+    cors({
+        origin: process.env.FRONTEND_URL,
+        methods: ["GET","POST"],
+    })
+);
+
+
+app.use("/", urlRoutes);
+
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("Connected to MongoDB");
+    app.listen(process.env.PORT, () => {
+      console.log(`Server running on port ${process.env.PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("Error connecting to MongoDB:", err);
+  });
